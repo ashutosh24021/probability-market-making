@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free probability and market-making practice for quantitative trading interviews.">
+  <title>Probability Market | Quant Trading Practice</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="src/engine.js"></script><script defer src="src/app.js"></script>
+</head>
+<body>
+<header class="site-head"><a class="brand" href="index.html"><span class="mark">PM</span><span>Probability Market<small>QUANT TRADING PRACTICE</small></span></a><span class="offline"><i></i> LOCAL SIMULATION</span></header>
+<main>
+<section id="lobby">
+  <div class="hero"><div class="eyebrow">THE PRACTICE FLOOR / 01</div><h1>Think in probabilities.<br><em>Trade the edge.</em></h1><p>Price uncertain outcomes, make two-sided markets and compete against three simulated traders. No subscriptions. No real money.</p></div>
+  <h2>Choose a game</h2>
+  <fieldset class="mode-grid" aria-label="Game mode">
+    <label class="mode"><input type="radio" name="mode" value="cards" checked><span class="mode-body"><span class="mode-top"><span class="mode-icon">♠</span><span class="number">01 / TAKE</span></span><strong>Card market taking</strong><span>Estimate the sum of a partially revealed hand. Buy, sell or pass on randomized dealer quotes.</span><small>Conditional EV · Selectivity</small></span></label>
+    <label class="mode"><input type="radio" name="mode" value="maker"><span class="mode-body"><span class="mode-top"><span class="mode-icon">⇄</span><span class="number">02 / MAKE</span></span><strong>Rotating market making</strong><span>Set your own bid and ask. Trade against bots when they quote, and settle every fill.</span><small>Spread · Adverse selection</small></span></label>
+    <label class="mode"><input type="radio" name="mode" value="dice"><span class="mode-body"><span class="mode-top"><span class="mode-icon">⚄</span><span class="number">03 / REPRICE</span></span><strong>Dice event contracts</strong><span>Trade a 0-or-100 payoff over three stages. Update your probabilities as dice are revealed.</span><small>Probability · Inventory</small></span></label>
+  </fieldset>
+  <div class="panel setup"><div class="section-head"><div><div class="eyebrow">CONFIGURATION</div><h2>Set the session</h2></div><span class="muted">3 opponents · 500 starting credits</span></div>
+    <div class="settings"><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><label>Rounds<select id="rounds"><option>4</option><option>8</option><option selected>12</option><option>20</option><option>40</option></select></label><label>Decision timer<select id="timer"><option value="0">Untimed</option><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></label><label id="cards-setting">Cards per hand<select id="cards"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>
+    <div class="setup-bottom"><label class="check" id="events-setting"><input id="events" type="checkbox" checked> Random card rules</label><label class="seed-label">Replay seed (optional)<input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"></label><button id="start" class="primary">Enter market <span>→</span></button></div><p id="difficulty-help" class="muted fine"></p><p id="lobby-error" role="alert" class="error"></p>
+  </div>
+</section>
+<section id="game" hidden>
+  <div class="game-head"><div><div class="eyebrow" id="game-kicker"></div><h1 id="game-title"></h1><p class="muted" id="game-meta"></p></div><button id="exit" class="ghost">Exit session</button></div>
+  <div class="metrics"><div><span>Round / stage</span><strong id="round-stage"></strong></div><div><span>Cash</span><strong id="cash"></strong></div><div><span>Position</span><strong id="position"></strong></div><div><span>Settled P&amp;L</span><strong id="pnl"></strong></div></div>
+  <div class="layout"><div class="main-col">
+    <div class="panel market"><div class="section-head"><div><div class="eyebrow">CONTRACT / INFORMATION</div><h2 id="contract-title"></h2></div><span class="status" id="phase"></span></div><p id="contract-rule" class="contract-rule"></p><div id="tokens" class="tokens" aria-label="Public information"></div><p id="information" class="muted fine"></p>
+    <div id="quote-section"><div class="section-head quote-header"><span class="eyebrow" id="quote-source"></span><span id="spread" class="muted"></span></div><div class="quotes"><div class="quote bid"><span>BID / SELL HERE</span><strong id="bid">–</strong></div><div class="quote ask"><span>ASK / BUY HERE</span><strong id="ask">–</strong></div></div></div>
+    <div id="taking-controls"><label class="quantity">Order size<select id="qty"><option>1</option><option>2</option><option>3</option></select></label><div class="actions"><button id="sell" class="sell">Sell at bid <kbd>S</kbd></button><button id="buy" class="buy">Buy at ask <kbd>B</kbd></button></div></div>
+    <form id="maker-controls" hidden><p class="muted">Enter your own market. Bots may buy from your ask, sell to your bid, or pass.</p><div class="maker-inputs"><label>Your bid<input type="number" id="my-bid" min="0" step="1" required placeholder="Bid"></label><label>Your ask<input type="number" id="my-ask" min="1" step="1" required placeholder="Ask"></label><button class="primary" id="post" type="submit">Post quote</button></div></form>
+    <button id="pass" class="ghost full">Pass / no trade <kbd>P</kbd></button><p id="error" class="error" role="alert"></p>
+    <div id="clock" hidden><div class="timer-label"><span>Decision time</span><strong id="time-left"></strong></div><div class="timer-track"><div id="timer-bar"></div></div></div>
+    <div id="review" class="review" hidden aria-live="polite"><div class="eyebrow" id="review-tag"></div><h2 id="review-title"></h2><p id="review-text"></p><div id="review-fills" class="muted"></div><button id="next" class="primary full">Continue →</button></div></div>
+    <div class="panel"><div class="eyebrow">TRADER'S NOTE</div><h2>Price first, then decide.</h2><p id="tip" class="muted"></p></div>
+  </div><aside><div class="panel"><div class="section-head"><h2>Standings</h2><span class="muted fine">Settled P&amp;L</span></div><div id="standings"></div></div><div class="panel"><h2>Session stats</h2><div id="stats" class="stats"></div></div><div class="panel"><div class="section-head"><h2>Trade tape</h2><span class="muted fine">Latest first</span></div><div id="tape" class="tape" aria-live="polite"></div></div></aside></div>
+</section>
+<section id="finish" hidden><div class="panel finish-panel"><div class="eyebrow">SESSION COMPLETE</div><h1 id="finish-title"></h1><p class="muted" id="finish-summary"></p><div id="finish-metrics" class="metrics"></div><h2>Final leaderboard</h2><div id="final-standings"></div><div class="actions"><button id="again" class="primary">New random session</button><button id="settings" class="ghost">Change settings</button></div><button id="download" class="ghost full">Export decision log (.csv)</button></div></section>
+</main><footer><span>Probability Market / Independent, open-source practice project</span><span>Simulated credits only · Not affiliated with TraderMath</span></footer>
+</body></html>

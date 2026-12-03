@@ -1,0 +1,9 @@
+{
+  "name": "probability-market-making",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A free browser-based quant interview practice simulator",
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
